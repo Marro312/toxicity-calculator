@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indoor Toxicity Load Calculator — Maritza Espinoza</title>
+<meta name="description" content="Estimate your home's chemical exposure burden across 11 product categories and find clean, verified swaps. Free tool by wellness educator and author Maritza Espinoza.">
+<meta property="og:title" content="Indoor Toxicity Load Calculator — Maritza Espinoza">
+<meta property="og:description" content="Find out what's raising your indoor chemical load — and what to swap first. Free interactive tool.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --surface-0:#f2f1ec;
+  --surface-1:#eceae4;
+  --surface-2:#ffffff;
+  --text-primary:#1a1a18;
+  --text-secondary:#5a5955;
+  --text-muted:#8a8880;
+  --text-accent:#185FA5;
+  --text-success:#0F6E56;
+  --text-warning:#854F0B;
+  --border:rgba(26,26,24,0.1);
+  --border-strong:rgba(26,26,24,0.2);
+  --border-warning:#D97706;
+  --border-success:#5DCAA5;
+  --bg-warning:rgba(217,119,6,0.1);
+  --bg-success:rgba(29,158,117,0.08);
+  --radius:8px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+}
+
+@media(prefers-color-scheme:dark){
+  :root{
+    --surface-0:#111110;
+    --surface-1:#1c1c1a;
+    --surface-2:#242421;
+    --text-primary:#f0efe9;
+    --text-secondary:#b4b2a9;
+    --text-muted:#6e6d69;
+    --text-accent:#6BA4D8;
+    --border:rgba(240,239,233,0.1);
+    --border-strong:rgba(240,239,233,0.2);
+    --bg-warning:rgba(217,119,6,0.18);
+    --bg-success:rgba(29,158,117,0.15);
+  }
+  body{background:#111110}
+  .card{background:#1c1c1a;border-color:rgba(240,239,233,0.08)}
+}
+
+body{
+  font-family:var(--font);
+  background:#f2f1ec;
+  color:var(--text-primary);
+  min-height:100vh;
+  padding:1.5rem 1rem 3rem;
+  font-size:15px;
+  line-height:1.5;
+}
+
+#wrap{max-width:640px;margin:0 auto}
+
+.ph{text-align:center;padding:1.5rem 1rem 1.75rem}
+.ph .by{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px}
+.ph h1{font-size:22px;font-weight:500;color:var(--text-primary);margin-bottom:10px;line-height:1.3}
+.ph p{font-size:13px;color:var(--text-secondary);line-height:1.65;max-width:480px;margin:0 auto}
+
+.card{background:#fff;border-radius:16px;padding:1.25rem;border:0.5px solid rgba(26,26,24,0.1);box-shadow:0 1px 4px rgba(0,0,0,0.04)}
+
+.pf{text-align:center;margin-top:1.5rem;font-size:11px;color:var(--text-muted);line-height:1.7}
+.pf a{color:var(--text-accent);text-decoration:none}
+
+/* Widget components */
+.tc{border:0.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;background:transparent}
+.tc:hover{background:var(--surface-0)}
+.pr{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--surface-1);border-radius:var(--radius);margin-bottom:6px}
+.cc{padding:12px;border:0.5px solid var(--border);border-radius:12px;cursor:pointer;background:transparent}
+.cc:hover{background:var(--surface-0)}
+.so{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:var(--radius);cursor:pointer;margin-bottom:8px;border:0.5px solid var(--border)}
+.so:hover{background:var(--surface-0)}
+.tb{flex:1;padding:10px;border:none;background:transparent;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--text-secondary);font-family:var(--font)}
+.tb.on{font-weight:500;color:var(--text-primary);border-bottom-color:var(--text-primary)}
+.bk{padding:4px 8px;border:0.5px solid var(--border);border-radius:var(--radius);background:transparent;cursor:pointer;color:var(--text-secondary);font-family:var(--font)}
+.fl{padding:2px 7px;border-radius:100px;font-size:10px;font-weight:500;white-space:nowrap;display:inline-block;margin:2px 2px 0 0}
+.sw{background:#E1F5EE;color:#085041;border:0.5px solid #5DCAA5}
+.apb{padding:6px 14px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;background:#0F6E56;color:#fff;border:none;font-family:var(--font)}
+.apb:hover{background:#085041}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a18;color:#fff;padding:9px 18px;border-radius:100px;font-size:12px;white-space:nowrap;z-index:999;box-shadow:0 2px 12px rgba(0,0,0,0.2);pointer-events:none}
+button{font-family:var(--font);cursor:pointer}
+button:not(.apb):not(.bk):not(.tb){border:0.5px solid var(--border);background:var(--surface-1);border-radius:var(--radius);padding:10px;font-size:13px;color:var(--text-primary)}
+button:not(.apb):not(.bk):not(.tb):hover{background:var(--surface-0)}
+input[type=text]{width:100%;padding:8px 10px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--surface-2);color:var(--text-primary);font-size:13px;font-family:var(--font);outline:none;margin-bottom:10px}
+input[type=text]:focus{border-color:var(--text-accent)}
+input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:var(--border-strong);border-radius:2px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--text-primary);cursor:pointer}
+a.link{color:var(--text-accent);text-decoration:none;font-weight:500}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header class="ph">
+    <div class="by">Free wellness tool by Maritza Espinoza</div>
+    <h1>Indoor Toxicity Load Calculator</h1>
+    <p>Estimate your home's chemical exposure burden across 11 product categories — then find clean, verified swaps to lower your score, one room and one choice at a time.</p>
+  </header>
+  <div class="card">
+    <div id="app" style="font-size:14px;line-height:1.5;min-height:200px;"></div>
+  </div>
+  <footer class="pf">
+    <p>© 2025 Maritza Espinoza &nbsp;·&nbsp;
+    <a href="https://maritzaespinoza.substack.com/" target="_blank" rel="noopener">Substack</a>
+    &nbsp;·&nbsp; Educational use only. Not medical advice.</p>
+  </footer>
+</div>
+<script>
+const CATS=[
+  {id:'cl',l:'Cleaners & Disinfectants',ic:'ti-droplet',co:'#1D9E75'},
+  {id:'fr',l:'Fragrances & Air Care',ic:'ti-wind',co:'#D4537E'},
+  {id:'pe',l:'Personal Care',ic:'ti-user',co:'#D85A30'},
+  {id:'la',l:'Laundry & Textiles',ic:'ti-washing-machine',co:'#378ADD'},
+  {id:'ki',l:'Kitchen & Cookware',ic:'ti-tools-kitchen-2',co:'#4E8098'},
+  {id:'ba',l:"Baby & Children's",ic:'ti-baby-carriage',co:'#9C59B1'},
+  {id:'fo',l:'Foods & Packaging',ic:'ti-apple',co:'#BA7517'},
+  {id:'pa',l:'Paints & Solvents',ic:'ti-paint',co:'#7F77DD'},
+  {id:'ps',l:'Pest Control',ic:'ti-bug',co:'#E24B4A'},
+  {id:'ga',l:'Garage & Fuel',ic:'ti-car',co:'#888780'},
+  {id:'fu',l:'Furniture & Building',ic:'ti-armchair',co:'#9E6B1D'},
+];
+const PR={
+  cl:[{n:'Lysol Disinfecting Spray',h:4,e:5,f:4,p:4,fl:['aerosol','disinfectant','synthetic-fragrance'],sid:'cl1'},
+      {n:'Bleach / Clorox products',h:4,e:4,f:3,p:3,fl:['bleach','disinfectant'],sid:'cl2'},
+      {n:'Pine-Sol / Fabuloso (scented)',h:2,e:3,f:4,p:3,fl:['synthetic-fragrance'],sid:'cl3'},
+      {n:'Disinfecting wipes',h:3,e:2,f:4,p:3,fl:['disinfectant','quats'],sid:'cl4'},
+      {n:'Fragrance-free castile soap',h:1,e:1,f:5,p:1,fl:[]}],
+  fr:[{n:'Plug-in / reed air freshener',h:4,e:4,f:5,p:5,fl:['synthetic-fragrance','continuous'],sid:'fr1'},
+      {n:'Aerosol room spray',h:4,e:5,f:3,p:3,fl:['aerosol','synthetic-fragrance'],sid:'fr2'},
+      {n:'Paraffin scented candle',h:3,e:3,f:3,p:3,fl:['synthetic-fragrance','combustion'],sid:'fr3'},
+      {n:'Incense',h:3,e:4,f:2,p:4,fl:['combustion']}],
+  pe:[{n:'Perfume / body spray (synthetic)',h:3,e:5,f:3,p:3,fl:['aerosol','synthetic-fragrance'],sid:'pe1'},
+      {n:'Scented leave-on lotion',h:2,e:2,f:4,p:5,fl:['synthetic-fragrance','leave-on'],sid:'pe2'},
+      {n:'Aerosol deodorant',h:2,e:4,f:5,p:2,fl:['aerosol'],sid:'pe3'},
+      {n:'Nail polish / acetone remover',h:4,e:5,f:2,p:2,fl:['solvent'],sid:'pe4'}],
+  la:[{n:'Scented detergent (Tide/Gain)',h:2,e:3,f:5,p:4,fl:['synthetic-fragrance'],sid:'la1'},
+      {n:'Dryer sheets (Bounce/Downy)',h:2,e:4,f:5,p:5,fl:['synthetic-fragrance','heat-activated'],sid:'la2'},
+      {n:'Scent booster beads',h:3,e:3,f:4,p:5,fl:['synthetic-fragrance','continuous'],sid:'la3'},
+      {n:'Unscented detergent',h:1,e:1,f:5,p:2,fl:[]}],
+  ki:[{n:'Non-stick pans (PTFE/Teflon)',h:4,e:4,f:5,p:3,fl:['VOC'],sid:'ki1'},
+      {n:'Plastic water bottles (daily)',h:3,e:2,f:5,p:3,fl:['plastic-packaged'],sid:'ki2'},
+      {n:'Heating food in plastic containers',h:4,e:3,f:4,p:2,fl:['plastic-packaged','microwaved'],sid:'ki3'},
+      {n:'Non-stick air fryer (PTFE basket)',h:4,e:4,f:4,p:3,fl:['VOC'],sid:'ki4'},
+      {n:'Plastic cutting boards',h:2,e:2,f:5,p:3,fl:['plastic-packaged'],sid:'ki5'},
+      {n:'Plastic food storage containers',h:3,e:2,f:5,p:3,fl:['plastic-packaged'],sid:'ki6'},
+      {n:'Scented dish soap',h:2,e:2,f:5,p:2,fl:['synthetic-fragrance'],sid:'ki7'}],
+  ba:[{n:'Plastic baby bottles',h:3,e:1,f:5,p:3,fl:['plastic-packaged'],sid:'ba1'},
+      {n:'Fragranced baby wipes',h:2,e:2,f:5,p:2,fl:['synthetic-fragrance'],sid:'ba2'},
+      {n:'Talc baby powder',h:4,e:4,f:3,p:3,fl:['aerosol'],sid:'ba3'},
+      {n:'Scented baby wash & shampoo',h:2,e:2,f:4,p:2,fl:['synthetic-fragrance'],sid:'ba4'},
+      {n:'Conventional disposable diapers',h:2,e:1,f:5,p:3,fl:[],sid:'ba5'},
+      {n:'Plastic teethers & chew toys',h:3,e:1,f:4,p:3,fl:['plastic-packaged'],sid:'ba6'},
+      {n:'Scented baby lotion',h:2,e:2,f:4,p:4,fl:['synthetic-fragrance','leave-on'],sid:'ba7'},
+      {n:"Children's scented bubble bath",h:2,e:3,f:3,p:2,fl:['synthetic-fragrance'],sid:'ba8'}],
+  fo:[{n:'Ultra-processed frozen meals',h:2,e:2,f:4,p:1,fl:['ultra-processed','plastic-packaged'],sid:'fo1'},
+      {n:'Microwave popcorn',h:3,e:4,f:3,p:2,fl:['microwaved','lined-packaging'],sid:'fo2'},
+      {n:'Fresh produce / whole foods',h:0,e:0,f:5,p:1,fl:[]}],
+  pa:[{n:'Interior latex paint (fresh)',h:3,e:4,f:1,p:5,fl:['VOC'],sid:'pa1'},
+      {n:'Aerosol spray paint',h:4,e:5,f:1,p:3,fl:['aerosol','solvent'],sid:'pa2'},
+      {n:'Low-VOC / zero-VOC paint',h:1,e:2,f:1,p:3,fl:[]}],
+  ps:[{n:'Indoor aerosol bug spray',h:4,e:5,f:2,p:3,fl:['aerosol','pesticide'],sid:'ps1'},
+      {n:'Bug fogger / bomb',h:5,e:5,f:1,p:5,fl:['aerosol','pesticide'],sid:'ps2'},
+      {n:'Ant bait station',h:2,e:1,f:3,p:2,fl:['pesticide']}],
+  ga:[{n:'Gas stove (daily indoor use)',h:3,e:4,f:5,p:3,fl:['combustion'],sid:'ga1'},
+      {n:'Stored gasoline (attached garage)',h:4,e:4,f:4,p:4,fl:['VOC','flammable'],sid:'ga2'},
+      {n:'Garage aerosols / lubricants',h:3,e:4,f:2,p:2,fl:['aerosol','solvent']}],
+  fu:[{n:'New carpet (< 1 year old)',h:3,e:4,f:5,p:5,fl:['VOC','off-gassing'],sid:'fu1'},
+      {n:'Pressed wood furniture (new)',h:4,e:3,f:5,p:5,fl:['formaldehyde','off-gassing'],sid:'fu2'},
+      {n:'Conventional foam mattress (new)',h:3,e:3,f:5,p:4,fl:['off-gassing'],sid:'fu3'},
+      {n:'Well-aired furniture (> 2 yrs)',h:1,e:1,f:5,p:2,fl:[]}],
+};
+const DB=[
+  {id:'cl1',cat:'cl',l:'Disinfecting aerosol spray',b:'Lysol, Clorox',sc:9,ops:[
+    {br:'Branch Basics',pr:'All-Purpose Concentrate',sc:0,d:9,ce:['EWG Verified','Fragrance-Free'],url:'https://branchbasics.com',nt:'One concentrate replaces 5+ products — no aerosol, no synthetic fragrance'},
+    {br:'Force of Nature',pr:'Cleaning & Disinfecting System',sc:1,d:8,ce:['EPA Registered','Bleach-Free'],url:'https://forceofnatureclean.com',nt:'Hypochlorous acid kills 99.9% of pathogens — no chlorine fumes or residue'},
+    {br:'ECOS',pr:'Spray + Wipe All-Purpose',sc:0,d:9,ce:['EPA Safer Choice','Plant-Based'],url:'https://ecos.com',nt:'Plant-powered and widely available at Walmart, Target, and major grocery chains'},
+  ]},
+  {id:'cl2',cat:'cl',l:'Bleach products',b:'Clorox bleach, generic',sc:3,ops:[
+    {br:'Force of Nature',pr:'Multi-Use Disinfectant',sc:1,d:2,ce:['EPA Registered','Bleach-Free'],url:'https://forceofnatureclean.com',nt:'Same germ-kill performance — no chlorine fumes or corrosive residue on surfaces'},
+    {br:'Seventh Generation',pr:'Disinfecting Bathroom Cleaner',sc:0,d:3,ce:['EPA Safer Choice','Plant-Based'],url:'https://seventhgeneration.com',nt:'Kills 99.9% of household germs without bleach, ammonia, or synthetic fragrance'},
+  ]},
+  {id:'cl3',cat:'cl',l:'Scented floor & surface cleaner',b:'Pine-Sol, Fabuloso',sc:4,ops:[
+    {br:'ECOS',pr:'Floor Soap',sc:0,d:4,ce:['EPA Safer Choice','Fragrance-Free'],url:'https://ecos.com',nt:'Plant-derived, no synthetic fragrance — safe for all hard floor types'},
+    {br:"Dr. Bronner's",pr:'Sal Suds Biodegradable Cleaner',sc:0,d:4,ce:['Fair Trade','Biodegradable'],url:'https://drbronners.com',nt:'Highly concentrated — a small amount replaces a full bottle of conventional cleaner'},
+  ]},
+  {id:'cl4',cat:'cl',l:'Disinfecting wipes',b:'Lysol, Clorox wipes',sc:4,ops:[
+    {br:'ECOS',pr:'Wipes — Free & Clear',sc:0,d:4,ce:['EPA Safer Choice','Fragrance-Free'],url:'https://ecos.com',nt:'Unscented, 100% plant-derived active ingredients'},
+    {br:'Grove Collaborative',pr:'Reusable Cleaning Cloths',sc:0,d:4,ce:['B Corp','Zero Waste'],url:'https://grove.co',nt:'Reusable microfiber — eliminates single-use waste and all chemical residue'},
+  ]},
+  {id:'fr1',cat:'fr',l:'Plug-in / reed air freshener',b:'Glade, Air Wick, Febreze',sc:8,ops:[
+    {br:'Moso Natural',pr:'Bamboo Charcoal Air Purifying Bag',sc:0,d:8,ce:['Fragrance-Free','Zero VOCs'],url:'https://mosonatural.com',nt:'Absorbs odors and moisture with zero chemicals — lasts 2 years, sun-recharge monthly'},
+    {br:'Vitruvi',pr:'Stone Ultrasonic Diffuser',sc:0,d:8,ce:['Non-Toxic','No synthetic fragrance'],url:'https://vitruvi.com',nt:'30-60 min sessions with essential oils — not continuous release like a plug-in'},
+  ]},
+  {id:'fr2',cat:'fr',l:'Aerosol room & fabric spray',b:'Febreze, Glade aerosol',sc:8,ops:[
+    {br:'Grow Fragrance',pr:'Plant-Based Room Spray',sc:1,d:7,ce:['Plant-Based','Phthalate-Free'],url:'https://growfragrance.com',nt:'Pump bottle — no aerosol propellants, 100% plant-derived fragrance'},
+    {br:'Plant Therapy',pr:'Essential Oil Room Spray',sc:0,d:8,ce:['KidSafe Certified','Non-Toxic'],url:'https://planttherapy.com',nt:'Essential oils in water, glass bottle — complete ingredient transparency'},
+  ]},
+  {id:'fr3',cat:'fr',l:'Paraffin scented candle',b:'Yankee Candle, Bath & Body Works',sc:4,ops:[
+    {br:'Big Dipper Wax Works',pr:'100% Beeswax Candles',sc:0,d:4,ce:['Beeswax','Non-Toxic'],url:'https://bigdipperwaxworks.com',nt:'Beeswax burns clean — no petroleum byproducts or synthetic fragrance boosters'},
+    {br:'P.F. Candle Co.',pr:'Natural Soy Wax Candles',sc:0,d:4,ce:['Soy-Based','Phthalate-Free'],url:'https://pfcandleco.com',nt:'Cotton wicks, natural soy base, phthalate-free fragrance — widely available'},
+  ]},
+  {id:'pe1',cat:'pe',l:'Synthetic fragrance body spray',b:'Axe, Dove, Bath & Body Works',sc:4,ops:[
+    {br:'Primally Pure',pr:'Herbal Tonic Body Spray',sc:0,d:4,ce:['Non-Toxic','Plant-Based'],url:'https://primallypure.com',nt:'Witch hazel and essential oils — no synthetic fragrance chemistry'},
+    {br:'Plant Therapy',pr:'Essential Oil Roll-On Blend',sc:0,d:4,ce:['Non-Toxic','KidSafe options'],url:'https://planttherapy.com',nt:'Applied with carrier oil — complete ingredient transparency'},
+  ]},
+  {id:'pe2',cat:'pe',l:'Scented leave-on lotion',b:'Vaseline, Jergens, Bath & Body Works',sc:2,ops:[
+    {br:'Acure',pr:'Seriously Soothing Body Lotion (unscented)',sc:0,d:2,ce:['EWG Verified','Vegan'],url:'https://acureorganics.com',nt:'EWG Verified with full ingredient transparency — fragrance-free formulation'},
+    {br:'EO Products',pr:'Everyone Body Lotion (unscented)',sc:0,d:2,ce:['EWG Verified','B Corp'],url:'https://eoproducts.com',nt:'EWG Verified, B Corp certified — minimal plant-based formula'},
+  ]},
+  {id:'pe3',cat:'pe',l:'Aerosol deodorant',b:'Axe aerosol, Old Spice aerosol',sc:4,ops:[
+    {br:'Primally Pure',pr:'Natural Deodorant',sc:0,d:4,ce:['Non-Toxic','Aluminum-Free'],url:'https://primallypure.com',nt:'No aerosol, no aluminum — charcoal-based options for sensitive skin'},
+    {br:'Native',pr:'Deodorant — Fragrance-Free',sc:0,d:4,ce:['Aluminum-Free','Paraben-Free'],url:'https://nativecos.com',nt:'Available at Target and CVS — fragrance-free stick, no aerosol format'},
+  ]},
+  {id:'pe4',cat:'pe',l:'Nail polish & acetone remover',b:'OPI, Essie, generic acetone',sc:4,ops:[
+    {br:'Zoya',pr:'Nail Polish — 10-Free Formula',sc:1,d:3,ce:['10-Free','Vegan'],url:'https://zoya.com',nt:'Free from formaldehyde, toluene, DBP, and 7 other harmful nail chemicals'},
+    {br:'Karma Organic',pr:'Soy-Based Nail Polish Remover',sc:1,d:3,ce:['Soy-Based','Non-Acetone'],url:'https://karmaorganic.com',nt:'Plant-based remover — dramatically lower solvent exposure than acetone'},
+  ]},
+  {id:'la1',cat:'la',l:'Scented laundry detergent',b:'Tide, Gain',sc:4,ops:[
+    {br:"Molly's Suds",pr:'Unscented Laundry Powder',sc:0,d:4,ce:['EWG Verified','Fragrance-Free'],url:'https://mollyssuds.com',nt:'5 simple ingredients — no synthetic fragrance, dyes, or optical brighteners'},
+    {br:'Dropps',pr:'Unscented Laundry Pods',sc:0,d:4,ce:['EPA Safer Choice','Fragrance-Free'],url:'https://dropps.com',nt:'Cardboard packaging, plastic-free, EPA Safer Choice certified'},
+  ]},
+  {id:'la2',cat:'la',l:'Dryer sheets',b:'Bounce, Downy, Snuggle',sc:4,ops:[
+    {br:'Friendsheep',pr:'Organic Wool Dryer Balls (6-pack)',sc:0,d:4,ce:['GOTS Certified','Zero VOCs'],url:'https://friendsheep.com',nt:'GOTS certified organic wool — cuts dry time 25-40%, lasts 1,000+ loads'},
+    {br:'Smart Sheep',pr:'XL Premium Wool Dryer Balls',sc:0,d:4,ce:['Non-Toxic','Zero VOCs'],url:'https://smartsheepdryer.com',nt:'XL size for faster drying — add essential oil drops for natural scent'},
+  ]},
+  {id:'la3',cat:'la',l:'Scent booster beads',b:'Downy Unstopables, Gain Fireworks',sc:4,ops:[
+    {br:"Molly's Suds",pr:'Unscented Laundry Powder',sc:0,d:4,ce:['EWG Verified','Fragrance-Free'],url:'https://mollyssuds.com',nt:'Eliminate boosters entirely — 5 safe, transparent ingredients'},
+    {br:'Friendsheep',pr:'Wool Dryer Balls + essential oil',sc:0,d:4,ce:['GOTS Certified','Non-Toxic'],url:'https://friendsheep.com',nt:'2-3 drops on a dryer ball — full scent control, zero synthetic chemistry'},
+  ]},
+  {id:'ki1',cat:'ki',l:'Non-stick pans (PTFE/Teflon)',b:'T-fal, Calphalon, Tefal',sc:8,ops:[
+    {br:'Caraway',pr:'Ceramic Non-Stick Cookware',sc:0,d:8,ce:['PTFE-Free','PFAS-Free','Lead-Free'],url:'https://carawayhome.com',nt:'Mineral-based ceramic — free of PTFE, PFAS, lead, and cadmium at any temperature'},
+    {br:'Lodge',pr:'Cast Iron Skillet (pre-seasoned)',sc:0,d:8,ce:['Cast Iron','PFAS-Free','Made in USA'],url:'https://lodgecastiron.com',nt:'Naturally non-stick when seasoned — 100+ year durability, zero synthetic coating ever'},
+  ]},
+  {id:'ki2',cat:'ki',l:'Plastic water bottles',b:'Generic plastic, single-use',sc:4,ops:[
+    {br:'Klean Kanteen',pr:'Classic Insulated Stainless Bottle',sc:0,d:4,ce:['Stainless Steel','BPA-Free','Lead-Free'],url:'https://kleankanteen.com',nt:'18/8 food-grade stainless — zero chemical leaching, certified lead-free'},
+    {br:'Lifefactory',pr:'Glass Bottle with Silicone Sleeve',sc:0,d:4,ce:['Borosilicate Glass','BPA-Free'],url:'https://lifefactory.com',nt:'Borosilicate glass body — zero leaching; silicone sleeve absorbs drops'},
+  ]},
+  {id:'ki3',cat:'ki',l:'Heating food in plastic',b:'Plastic wrap, Ziploc, Rubbermaid',sc:5,ops:[
+    {br:'Pyrex',pr:'Simply Store Glass Containers',sc:0,d:5,ce:['Borosilicate Glass','BPA-Free'],url:'https://pyrexware.com',nt:'Glass never leaches — safe from freezer to microwave to oven at any temperature'},
+    {br:'Stasher',pr:'Platinum Silicone Reusable Bags',sc:0,d:5,ce:['Platinum Silicone','PFAS-Free'],url:'https://stasherbag.com',nt:'Food-grade platinum silicone — safe to microwave, freeze, and boil'},
+  ]},
+  {id:'ki4',cat:'ki',l:'Non-stick air fryer (PTFE basket)',b:'Generic PTFE-coated air fryers',sc:6,ops:[
+    {br:'COSORI',pr:'Lite Air Fryer — PFAS-Free Ceramic',sc:1,d:5,ce:['PFAS-Free','BPA-Free'],url:'https://cosori.com',nt:'Ceramic basket verified free of PTFE, PFAS, and BPA by third-party testing'},
+    {br:'Breville',pr:'Smart Oven Air Fryer Pro',sc:1,d:5,ce:['Stainless Steel interior','No PTFE basket'],url:'https://breville.com',nt:'Stainless interior with mesh rack — air-fry with no coated basket required'},
+  ]},
+  {id:'ki5',cat:'ki',l:'Plastic cutting boards',b:'Generic plastic cutting boards',sc:4,ops:[
+    {br:'John Boos',pr:'Maple Wood Cutting Board',sc:0,d:4,ce:['Solid Maple','NSF Certified'],url:'https://johnboos.com',nt:'NSF certified solid maple — naturally antimicrobial, zero microplastic shaving into food'},
+    {br:'Epicurean',pr:'Kitchen Series Composite Board',sc:0,d:4,ce:['NSF Certified','Dishwasher Safe'],url:'https://epicureanusa.com',nt:'NSF certified compressed wood fiber — dishwasher safe, no plastic warping'},
+  ]},
+  {id:'ki6',cat:'ki',l:'Plastic food storage containers',b:'Rubbermaid, Tupperware, Ziploc',sc:5,ops:[
+    {br:'Pyrex',pr:'Glass Storage Containers',sc:0,d:5,ce:['Glass','BPA-Free'],url:'https://pyrexware.com',nt:'Glass never absorbs odors or leaches chemicals at any temperature'},
+    {br:"Bee's Wrap",pr:'Organic Cotton Beeswax Wrap',sc:0,d:5,ce:['USDA Organic','Biodegradable'],url:'https://beeswrap.com',nt:'Replaces plastic wrap entirely — beeswax cotton, compostable at end of life'},
+  ]},
+  {id:'ki7',cat:'ki',l:'Scented dish soap',b:'Dawn, Palmolive, Ajax',sc:3,ops:[
+    {br:'ECOS',pr:'Dishmate Dish Soap — Free & Clear',sc:0,d:3,ce:['EPA Safer Choice','Fragrance-Free'],url:'https://ecos.com',nt:'EPA Safer Choice — plant-derived surfactants, no synthetic fragrance or parabens'},
+    {br:'Better Life',pr:'Dish Soap (unscented)',sc:0,d:3,ce:['EWG Verified','Fragrance-Free'],url:'https://betterlife.com',nt:'EWG Verified — safe for food-contact surfaces, free of quats and synthetic fragrance'},
+  ]},
+  {id:'ba1',cat:'ba',l:'Plastic baby bottles',b:"Avent, Dr. Brown's plastic",sc:5,ops:[
+    {br:'Lifefactory',pr:'Glass Baby Bottle with Silicone Sleeve',sc:0,d:5,ce:['Borosilicate Glass','BPA-Free','Lead-Free'],url:'https://lifefactory.com',nt:'Zero leaching — silicone sleeve absorbs drops and converts to sippy cup as baby grows'},
+    {br:'Pura Kiki',pr:'Stainless Steel Infant Bottle',sc:0,d:5,ce:['Stainless Steel','BPA-Free','PFAS-Free'],url:'https://purakiki.com',nt:'Medical-grade stainless with interchangeable nipple, sippy, and straw tops'},
+  ]},
+  {id:'ba2',cat:'ba',l:'Fragranced baby wipes',b:'Pampers, Huggies fragranced',sc:3,ops:[
+    {br:'WaterWipes',pr:'Original Baby Wipes',sc:0,d:3,ce:['99.9% Water','Fragrance-Free','Dermatologist Tested'],url:'https://waterwipes.com',nt:'99.9% water + 0.1% fruit extract — as close to a clean wet cloth as possible'},
+    {br:'Honest Company',pr:'Hypoallergenic Baby Wipes',sc:0,d:3,ce:['Fragrance-Free','Hypoallergenic','Plant-Based'],url:'https://honest.com',nt:'Plant-based — free of fragrance, alcohol, parabens, and chlorine processing'},
+  ]},
+  {id:'ba3',cat:'ba',l:'Talc baby powder',b:"Johnson's Baby Powder (talc)",sc:6,ops:[
+    {br:"Burt's Bees",pr:'Baby Dusting Powder (cornstarch)',sc:0,d:6,ce:['Talc-Free','Fragrance-Free','Pediatrician Tested'],url:'https://burtsbees.com',nt:'Cornstarch-based — talc-free and fragrance-free, tested for use on newborns'},
+    {br:'Babyganics',pr:'Talc-Free Baby Powder',sc:0,d:6,ce:['Talc-Free','Fragrance-Free','Plant-Based'],url:'https://babyganics.com',nt:'Plant-derived cornstarch — no talc, no fragrance, no parabens'},
+  ]},
+  {id:'ba4',cat:'ba',l:'Scented baby wash & shampoo',b:"Johnson's, generic scented",sc:3,ops:[
+    {br:'Babo Botanicals',pr:'Sensitive Baby Shampoo & Wash (unscented)',sc:0,d:3,ce:['EWG Verified','NSF Organic','Fragrance-Free'],url:'https://babobotanicals.com',nt:'EWG Verified + NSF organic — no parabens, phthalates, sulfates, or synthetic fragrance'},
+    {br:'Pipette',pr:'Baby Shampoo & Wash',sc:0,d:3,ce:['EWG Verified','Fragrance-Free'],url:'https://pipettebaby.com',nt:'EWG Verified, pediatrician tested — squalane-based, no harsh sulfates'},
+  ]},
+  {id:'ba5',cat:'ba',l:'Conventional disposable diapers',b:'Pampers, Huggies, Luvs',sc:3,ops:[
+    {br:'Dyper',pr:'Bamboo Fiber Disposable Diapers',sc:0,d:3,ce:['FSC Certified Bamboo','Fragrance-Free','Compostable'],url:'https://dyper.com',nt:'FSC certified bamboo — no fragrances, chlorine, or latex; mail-back composting program'},
+    {br:'Eco by Naty',pr:'Eco Disposable Diapers',sc:0,d:3,ce:['EU Ecolabel','Fragrance-Free','Plant-Based'],url:'https://naty.com',nt:'EU Ecolabel certified — plant-based materials, no chlorine bleaching or synthetic fragrance'},
+  ]},
+  {id:'ba6',cat:'ba',l:'Plastic teethers & chew toys',b:'Generic plastic, BPA-free plastic',sc:4,ops:[
+    {br:'Oli & Carol',pr:'Natural Rubber Teether',sc:0,d:4,ce:['Natural Rubber','Non-Toxic','BPA-Free'],url:'https://oliandcarol.com',nt:'100% natural Hevea rubber — no plastic, no synthetic coatings, no fillers'},
+    {br:'Hevea',pr:'100% Natural Rubber Baby Teether',sc:0,d:4,ce:['Natural Rubber','Non-Toxic','BPA-Free'],url:'https://heveababy.com',nt:'Single-material natural rubber — easy to clean, no crevices hiding mold'},
+  ]},
+  {id:'ba7',cat:'ba',l:'Scented baby lotion',b:"Johnson's Baby Lotion, generic",sc:3,ops:[
+    {br:'Earth Mama',pr:'Calendula Baby Oil (unscented)',sc:0,d:3,ce:['NSF Organic','EWG Verified','Fragrance-Free'],url:'https://earthmamaorganics.com',nt:'NSF certified organic, EWG Verified — calendula oil gentle on eczema-prone newborn skin'},
+    {br:'Badger',pr:'Baby Balm (unscented)',sc:0,d:3,ce:['USDA Organic','EWG Verified','Fragrance-Free'],url:'https://badgerbalm.com',nt:'USDA Certified Organic — only 4 ingredients: olive oil, beeswax, castor oil, calendula'},
+  ]},
+  {id:'ba8',cat:'ba',l:"Children's bubble bath",b:"Mr. Bubble, generic scented",sc:3,ops:[
+    {br:'Babo Botanicals',pr:'Sensitive Bubble Bath & Wash (unscented)',sc:0,d:3,ce:['EWG Verified','Fragrance-Free'],url:'https://babobotanicals.com',nt:'EWG Verified — no sulfates, parabens, or synthetic fragrance; gentle for daily use'},
+    {br:'Tubby Todd',pr:'Bubble Bath (fragrance-free)',sc:0,d:3,ce:['EWG Verified','Fragrance-Free','Dermatologist Tested'],url:'https://tubbytodd.com',nt:'EWG Verified — developed specifically for sensitive and eczema-prone children'},
+  ]},
+  {id:'fo1',cat:'fo',l:'Ultra-processed frozen meals',b:"Stouffer's, Lean Cuisine",sc:4,ops:[
+    {br:"Amy's Kitchen",pr:'Organic Frozen Entrées',sc:1,d:3,ce:['USDA Organic','Non-GMO'],url:'https://amys.com',nt:'Certified organic with recognizable whole-food ingredients throughout'},
+    {br:'Primal Kitchen',pr:'Grain-Free Frozen Bowls',sc:1,d:3,ce:['Paleo Certified','Non-GMO'],url:'https://primalkitchen.com',nt:'No refined grains, industrial seed oils, or artificial additives'},
+  ]},
+  {id:'fo2',cat:'fo',l:'Microwave popcorn',b:'Act II, Orville Redenbacher',sc:4,ops:[
+    {br:"Bob's Red Mill",pr:'Organic Whole Grain Popcorn',sc:0,d:4,ce:['USDA Organic','Non-GMO'],url:'https://bobsredmill.com',nt:'Air-pop or stovetop — no PFAS-lined bags, no artificial butter flavoring'},
+    {br:'Thrive Market',pr:'Organic Popcorn (PFAS-free bag)',sc:1,d:3,ce:['USDA Organic','PFAS-Free'],url:'https://thrivemarket.com',nt:'Cleaner bag lining than conventional brands — best option if microwave is preferred'},
+  ]},
+  {id:'pa1',cat:'pa',l:'Standard interior latex paint',b:'Behr, Sherwin-Williams, Valspar',sc:3,ops:[
+    {br:'ECOS Paints',pr:'Interior Paint — Zero-VOC',sc:0,d:3,ce:['Zero-VOC','Asthma & Allergy Friendly'],url:'https://ecospaints.com',nt:'True zero-VOC — safe for use around children, asthma, and chemically sensitive individuals'},
+    {br:'AFM Safecoat',pr:'Zero-VOC Interior Paint',sc:0,d:3,ce:['Zero-VOC','Chemical Sensitivity Safe'],url:'https://afmsafecoat.com',nt:'Formulated for chemically sensitive individuals — exceeds hospital-grade VOC standards'},
+  ]},
+  {id:'pa2',cat:'pa',l:'Aerosol spray paint',b:'Rust-Oleum, Krylon',sc:6,ops:[
+    {br:'ECOS Paints',pr:'Interior Paint (brush or roller)',sc:0,d:6,ce:['Zero-VOC','No aerosol'],url:'https://ecospaints.com',nt:'Brush or roller application — no aerosol propellants, zero-VOC formulation'},
+    {br:'Romabio',pr:'Mineral-Based Masonry Paint',sc:0,d:6,ce:['Zero-VOC','Natural Mineral'],url:'https://romabio.com',nt:'Lime and mineral base — off-gases almost immediately after application'},
+  ]},
+  {id:'ps1',cat:'ps',l:'Indoor aerosol bug spray',b:'Raid, Ortho, Hot Shot',sc:6,ops:[
+    {br:'Wondercide',pr:'Indoor Pest Control Spray',sc:1,d:5,ce:['Plant-Based','Pet-Safe'],url:'https://wondercide.com',nt:'Cedar oil active — kills and repels without synthetic pyrethroids or neurotoxic chemistry'},
+    {br:'Cedarcide',pr:'PCO Choice Indoor Spray',sc:1,d:5,ce:['Plant-Based','Non-Toxic'],url:'https://cedarcide.com',nt:'Cedar oil formula — safe around children and pets once dry'},
+  ]},
+  {id:'ps2',cat:'ps',l:'Bug fogger / bomb',b:'Raid fogger, Hot Shot, Black Flag',sc:7,ops:[
+    {br:'Wondercide',pr:'Indoor Pest Control (targeted)',sc:1,d:6,ce:['Plant-Based','Pet-Safe'],url:'https://wondercide.com',nt:'Targeted application eliminates whole-room fogging and the extended re-entry wait'},
+    {br:'Victor',pr:'Electronic Pest Repeller',sc:0,d:7,ce:['Chemical-Free','Electric'],url:'https://victorpest.com',nt:'Ultrasonic repellent — zero chemicals, plug into any standard outlet'},
+  ]},
+  {id:'ga1',cat:'ga',l:'Gas stove (daily indoor use)',b:'GE, Whirlpool, Samsung gas range',sc:10,ops:[
+    {br:'GE Appliances',pr:'Profile 30" Induction Range',sc:0,d:10,ce:['No combustion','ENERGY STAR'],url:'https://geappliances.com',nt:'Eliminates all indoor combustion — no NOx, CO, or PM2.5; IRA rebates up to $840 available'},
+    {br:'Bosch',pr:'800 Series Induction Cooktop',sc:0,d:10,ce:['No combustion','ENERGY STAR'],url:'https://bosch-home.com',nt:'50% more energy efficient than gas — fastest boil time of any cooktop type'},
+  ]},
+  {id:'ga2',cat:'ga',l:'Stored gasoline (attached garage)',b:'Generic fuel storage',sc:10,ops:[
+    {br:'Eagle',pr:'Type II Safety Can (outdoor use only)',sc:0,d:10,ce:['CARB Compliant','OSHA Standard'],url:'https://eaglemfg.com',nt:'Move storage to a detached outdoor shed — removes the indoor VOC source entirely'},
+    {br:'SureCan',pr:'No-Spill Sealed Gas Can',sc:0,d:10,ce:['CARB Compliant','Child-Safe'],url:'https://surecan.com',nt:'Sealed design minimizes evaporative emissions — requires outdoor storage location'},
+  ]},
+  {id:'fu1',cat:'fu',l:'New synthetic carpet',b:'Shaw, Mohawk, generic',sc:10,ops:[
+    {br:'Interface',pr:'FLOR Modular Carpet Tiles',sc:0,d:10,ce:['GreenGuard Gold','Carbon Neutral'],url:'https://flor.com',nt:'GreenGuard Gold certified — replace individual worn tiles instead of the whole floor'},
+    {br:'Cali Bamboo',pr:'Bamboo Hardwood Flooring',sc:0,d:10,ce:['GreenGuard Gold','Sustainable'],url:'https://calibamboo.com',nt:'Eliminate carpet entirely — hard surface dramatically reduces VOC and allergen accumulation'},
+  ]},
+  {id:'fu2',cat:'fu',l:'Pressed wood / MDF furniture',b:'IKEA flat-pack, generic MDF',sc:8,ops:[
+    {br:'Medley Home',pr:'Solid Wood Furniture',sc:0,d:8,ce:['GREENGUARD Gold','Non-Toxic'],url:'https://medleyhome.com',nt:'Made-to-order solid wood — GREENGUARD Gold, no pressed wood or formaldehyde adhesives'},
+    {br:'Floyd',pr:'Platform Bed & Furniture',sc:0,d:8,ce:['GREENGUARD Certified','Solid construction'],url:'https://floydhome.com',nt:'GREENGUARD certified solid construction — built to last decades, not years'},
+  ]},
+  {id:'fu3',cat:'fu',l:'Conventional foam mattress',b:'Purple, Casper, Serta foam',sc:9,ops:[
+    {br:'Avocado Green Mattress',pr:'Organic Latex Mattress',sc:0,d:9,ce:['GOLS Certified','GOTS Certified','MADE SAFE'],url:'https://avocadogreenmattress.com',nt:'GOLS organic latex + GOTS cotton — zero polyurethane foam, zero off-gassing'},
+    {br:'Naturepedic',pr:'Organic Mattress',sc:0,d:9,ce:['GOLS Certified','GOTS Certified','MADE SAFE'],url:'https://naturepedic.com',nt:'Hospital-grade certifications — pediatric and adult lines, physician-recommended'},
+  ]},
+];
+const FM={aerosol:1.35,disinfectant:1.4,bleach:1.5,ammonia:1.3,quats:1.2,'synthetic-fragrance':1.5,continuous:1.4,'leave-on':1.2,'heat-activated':1.3,combustion:1.4,flammable:1.3,solvent:1.4,VOC:1.4,pesticide:1.6,'ultra-processed':1.2,'plastic-packaged':1.1,'lined-packaging':1.2,microwaved:1.2,'cooking-emissions':1.2,'off-gassing':1.3,formaldehyde:1.6,dust:1.1};
+const SENS=[{id:'ch',l:'Children in household',ic:'ti-baby-carriage',m:1.4,nt:'×1.4'},{id:'pr',l:'Pregnant person present',ic:'ti-heart',m:1.5,nt:'×1.5'},{id:'as',l:'Asthma / respiratory',ic:'ti-lungs',m:1.3,nt:'×1.3'},{id:'cs',l:'Chemical sensitivity',ic:'ti-alert-circle',m:1.3,nt:'×1.3'},{id:'el',l:'Elderly / immune compromised',ic:'ti-wheelchair',m:1.35,nt:'×1.35'}];
+const RISK=[{max:20,l:'Low',co:'#085041',bg:'#E1F5EE'},{max:40,l:'Moderate',co:'#3B6D11',bg:'#EAF3DE'},{max:60,l:'Elevated',co:'#854F0B',bg:'#FAEEDA'},{max:80,l:'High',co:'#993C1D',bg:'#FAECE7'},{max:100,l:'Very high',co:'#A32D2D',bg:'#FCEBEB'}];
+function risk(n){for(const r of RISK)if(n<=r.max)return r;return RISK[4];}
+function sc2(s){if(s<=1)return{co:'#085041',bg:'#E1F5EE'};if(s<=5)return{co:'#854F0B',bg:'#FAEEDA'};return{co:'#A32D2D',bg:'#FCEBEB'};}
+function cb(c){let bg,cl;if(/EWG|EPA|USDA|GOTS|GOLS|GreenGuard|GREENGUARD|MADE SAFE|Non-GMO|NSF|KidSafe|FSC|EU Eco|99\.9%/.test(c)){bg='#EAF3DE';cl='#3B6D11';}else if(/B Corp|ENERGY|10-Free|PFAS-Free|Borosilicate|Stainless|Platinum|Paleo|Pediatrician|Talc-Free|Lead-Free/.test(c)){bg='#E6F1FB';cl='#185FA5';}else if(/Beeswax|Soy-Based|Cast Iron|Natural Rubber|Bamboo|Biodegradable/.test(c)){bg='#FAEEDA';cl='#854F0B';}else{bg='#F1EFE8';cl='#5F5E5A';}return`<span class="fl" style="background:${bg};color:${cl};">${c}</span>`;}
+function rawS(p){if(!p.h)return 0;const r=(p.h*p.e*p.f*p.p)/100;let fm=1;(p.fl||[]).forEach(x=>{if(FM[x])fm*=FM[x]});fm=Math.min(fm,3.2);let om=1;SENS.forEach(s=>{if(S.sens.includes(s.id))om*=s.m});return Math.round(r*fm*Math.min(om,3));}
+function iS(p){if(p.sid&&S.sw[p.sid]!==undefined)return S.sw[p.sid];return rawS(p);}
+function hS(){return Math.min(100,S.prods.reduce((a,p)=>a+iS(p),0));}
+function cS(id){return Math.min(100,S.prods.filter(p=>p.cat===id).reduce((a,p)=>a+iS(p),0));}
+function pill(v,r){return`<span style="font-size:11px;font-weight:500;color:${r.co};background:${r.bg};padding:2px 7px;border-radius:100px;">${v}</span>`;}
+let S={tab:'c',cv:'d',sv:'h',sc:null,si:null,ac:null,prods:[],sens:[],sw:{},toast:null};
+function applySwap(di,oi){const d=DB[di],o=d.ops[oi];S.sw[d.id]=o.sc;S.tab='c';S.cv='d';S.toast=`✓ ${o.br} applied — score updated`;R();setTimeout(()=>{S.toast=null;R();},2800);}
+function undoSwap(id){delete S.sw[id];R();}
+function delP(i){S.prods.splice(i,1);R();}
+function addP(i){const p=PR[S.ac][i];if(S.prods.find(x=>x.n===p.n))return;S.prods.push({...p,cat:S.ac});R();}
+function tgS(id){const i=S.sens.indexOf(id);i>=0?S.sens.splice(i,1):S.sens.push(id);R();}
+
+const CTA=`<div style="background:#E1F5EE;border:0.5px solid #5DCAA5;border-radius:12px;padding:16px;margin-bottom:1rem;">
+<div style="font-size:13px;font-weight:500;color:#085041;margin-bottom:5px;"><i class="ti ti-book-2" style="font-size:14px;vertical-align:-2px;margin-right:5px;"></i>Want the room-by-room plan?</div>
+<div style="font-size:12px;color:#0F6E56;line-height:1.65;margin-bottom:12px;">Join my free Substack series for the full guide — and go deeper with my book <em>Toxicity Overload: Reclaiming Your Health, One Room and One Choice at a Time</em>.</div>
+<a href="https://maritzaespinoza.substack.com/" target="_blank" rel="noopener" style="display:inline-block;padding:8px 16px;background:#0F6E56;color:#fff;border-radius:8px;font-size:12px;font-weight:500;text-decoration:none;">Join the free Substack →</a>
+</div>`;
+
+const DISC=`<div style="padding:10px 12px;background:var(--surface-1);border-radius:var(--radius);margin-top:.75rem;border-top:0.5px solid var(--border);">
+<div style="font-size:11px;color:var(--text-muted);line-height:1.7;"><strong style="font-weight:500;color:var(--text-secondary);">Educational use only.</strong> This tool is for informational purposes only and does not constitute medical advice, a medical diagnosis, or a substitute for guidance from a qualified healthcare professional. No product, swap, or score referenced here treats, cures, or prevents any health condition. Always consult a qualified professional for health-specific concerns. <span style="color:var(--text-secondary);">— Maritza Espinoza</span></div>
+</div>`;
+
+function R(){
+  let html=`<div style="display:flex;border-bottom:0.5px solid var(--border);margin-bottom:1rem;">
+<button class="tb${S.tab==='c'?' on':''}" onclick="S.tab='c';R()"><i class="ti ti-chart-bar" style="font-size:13px;vertical-align:-1px;margin-right:4px;"></i>Calculator</button>
+<button class="tb${S.tab==='s'?' on':''}" onclick="S.tab='s';R()"><i class="ti ti-arrows-exchange" style="font-size:13px;vertical-align:-1px;margin-right:4px;"></i>Swap Finder</button>
+</div>`;
+  html+=(S.tab==='c'?calcV():swapV());
+  if(S.toast){html+=`<div class="toast">${S.toast}</div>`;}
+  document.getElementById('app').innerHTML=html;
+}
+function calcV(){if(S.cv==='d')return calcD();if(S.cv==='a')return calcA();if(S.cv==='p')return calcP();if(S.cv==='t')return calcT();return '';}
+function calcD(){
+  const sc=hS(),r=sc>0?risk(sc):null,aCats=CATS.filter(c=>S.prods.some(p=>p.cat===c.id)),top=[...S.prods].map(p=>({...p,s:iS(p)})).sort((a,b)=>b.s-a.s).slice(0,5),swN=Object.keys(S.sw).length;
+  return`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;"><div><div style="font-size:11px;color:var(--text-muted);margin-bottom:1px;">by Maritza Espinoza</div><div style="font-weight:500;font-size:16px;">Indoor Load Calculator</div></div><button class="bk" onclick="S.cv='t';R()"><i class="ti ti-settings" style="font-size:16px;vertical-align:-2px;"></i></button></div>
+<div style="text-align:center;padding:1.5rem 1rem;background:var(--surface-1);border-radius:12px;margin-bottom:.75rem;">
+<div style="font-size:10px;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;">Home toxicity load</div>
+<div style="font-size:64px;font-weight:500;line-height:1;color:${r?r.co:'var(--text-primary)'};">${sc}</div>
+<div style="font-size:11px;color:var(--text-muted);margin:4px 0 8px;">/100</div>
+<span style="display:inline-block;padding:4px 14px;border-radius:100px;font-size:12px;font-weight:500;background:${r?r.bg:'var(--surface-0)'};color:${r?r.co:'var(--text-muted)'};">${r?r.l:'Add products to begin'}</span>
+${swN?`<div style="margin-top:8px;font-size:11px;color:#085041;font-weight:500;">↓ ${swN} clean swap${swN>1?'s':''} applied</div>`:''}
+</div>
+<div style="height:5px;background:var(--surface-1);border-radius:4px;margin-bottom:1.25rem;overflow:hidden;"><div style="height:100%;width:${sc}%;background:${r?r.co:'#1D9E75'};border-radius:4px;"></div></div>
+${aCats.length?`<div style="margin-bottom:1.25rem;"><div style="font-size:10px;font-weight:500;color:var(--text-secondary);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.75rem;">By category</div>${aCats.map(c=>{const cs=cS(c.id),cr=risk(cs),n=S.prods.filter(p=>p.cat===c.id).length;return`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><i class="ti ${c.ic}" style="font-size:15px;color:${c.co};flex-shrink:0;"></i><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;"><span style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.l}</span>${pill(cs,cr)}</div><div style="height:4px;background:var(--surface-1);border-radius:4px;overflow:hidden;"><div style="height:100%;width:${cs}%;background:${c.co};border-radius:4px;"></div></div><div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${n} product${n>1?'s':''}</div></div></div>`;}).join('')}</div>`:''}
+${top.length?`<div style="margin-bottom:1.25rem;"><div style="font-size:10px;font-weight:500;color:var(--text-secondary);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.75rem;">Top contributors</div>${top.map((p,i)=>{const rv=risk(Math.min(100,p.s*4)),isSw=p.sid&&S.sw[p.sid]!==undefined;return`<div class="pr" style="${isSw?'border:0.5px solid #5DCAA5;':''}"><div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;"><span style="font-size:11px;color:var(--text-muted);flex-shrink:0;min-width:14px;">${i+1}</span><span style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.n}</span>${isSw?`<span class="fl sw">✓ swapped</span>`:''}</div>${pill(p.s,rv)}</div>`;}).join('')}</div>`:''}
+${CTA}
+<button onclick="S.cv='a';R()" style="width:100%;padding:12px;font-size:14px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;"><i class="ti ti-plus" style="font-size:18px;vertical-align:-2px;"></i>Add a product</button>
+${S.prods.length?`<button onclick="S.tab='s';R()" style="width:100%;padding:10px;font-size:13px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:1rem;"><i class="ti ti-arrows-exchange" style="font-size:16px;vertical-align:-2px;"></i>Find clean swaps to lower your score</button>`:''}
+${S.prods.length?`<div><div style="font-size:10px;font-weight:500;color:var(--text-secondary);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.75rem;">All products (${S.prods.length})</div>${S.prods.map((p,i)=>{const cat=CATS.find(c=>c.id===p.cat),s2=iS(p),rv=risk(Math.min(100,s2*4)),isSw=p.sid&&S.sw[p.sid]!==undefined;return`<div class="pr" style="${isSw?'border:0.5px solid #5DCAA5;':''}"><div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;"><i class="ti ${cat?.ic||'ti-box'}" style="font-size:14px;color:${cat?.co||'#888'};flex-shrink:0;"></i><span style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.n}</span>${isSw?`<span class="fl sw">✓</span>`:''}</div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">${pill(s2,rv)}<button onclick="delP(${i})" style="border:none;background:transparent;padding:4px;cursor:pointer;color:var(--text-muted);"><i class="ti ti-x" style="font-size:13px;"></i></button></div></div>`;}).join('')}</div>`:''}
+${DISC}`;
+}
+function calcA(){return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem;"><button class="bk" onclick="S.cv='d';R()"><i class="ti ti-arrow-left" style="font-size:14px;vertical-align:-2px;"></i></button><span style="font-weight:500;font-size:16px;">Add a product</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">${CATS.map(c=>{const n=(PR[c.id]||[]).length;return`<div class="cc" onclick="S.ac='${c.id}';S.cv='p';R()"><i class="ti ${c.ic}" style="font-size:22px;color:${c.co};display:block;margin-bottom:8px;"></i><div style="font-size:12px;font-weight:500;line-height:1.3;">${c.l}</div><div style="font-size:10px;color:var(--text-muted);margin-top:3px;">${n} preset${n!==1?'s':''}</div></div>`;}).join('')}</div>`;}
+function calcP(){const ps=PR[S.ac]||[],added=new Set(S.prods.map(p=>p.n));return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem;"><button class="bk" onclick="S.cv='a';R()"><i class="ti ti-arrow-left" style="font-size:14px;vertical-align:-2px;"></i></button><span style="font-weight:500;font-size:16px;">${CATS.find(c=>c.id===S.ac)?.l}</span></div>
+${ps.map((p,i)=>{const s=rawS(p),rv=risk(Math.min(100,s*4)),done=added.has(p.n),isSw=p.sid&&S.sw[p.sid]!==undefined;return`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:0.5px solid ${isSw?'#5DCAA5':'var(--border)'};border-radius:var(--radius);cursor:${done?'default':'pointer'};margin-bottom:8px;" ${done?'':`onclick="addP(${i})"`}><div style="min-width:0;flex:1;"><div style="font-size:13px;color:${done?'var(--text-muted)':'var(--text-primary)'};">${p.n}</div><div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${(p.fl||[]).slice(0,3).join(' · ')||'no flags'}</div></div><div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:8px;">${isSw?`<span class="fl sw">✓ swapped</span>`:pill(s,rv)}<i class="ti ${done?'ti-check':'ti-plus'}" style="font-size:14px;color:${done?'#0F6E56':'var(--text-muted)'};"></i></div></div>`;}).join('')}`;}
+function calcT(){return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem;"><button class="bk" onclick="S.cv='d';R()"><i class="ti ti-arrow-left" style="font-size:14px;vertical-align:-2px;"></i></button><span style="font-weight:500;font-size:16px;">Household profile</span></div>
+${SENS.map(s=>{const on=S.sens.includes(s.id);return`<div class="so" style="${on?'border-color:var(--border-warning);background:var(--bg-warning);':''}" onclick="tgS('${s.id}')"><div style="display:flex;align-items:center;gap:10px;"><i class="ti ${s.ic}" style="font-size:18px;color:${on?'#854F0B':'var(--text-secondary)'};"></i><div><div style="font-size:13px;color:${on?'#854F0B':'var(--text-primary)'};">${s.l}</div><div style="font-size:10px;color:var(--text-muted);">${s.nt} sensitivity multiplier</div></div></div><div style="width:20px;height:20px;border-radius:50%;border:0.5px solid ${on?'#D97706':'var(--border)'};background:${on?'#D97706':'transparent'};display:flex;align-items:center;justify-content:center;flex-shrink:0;">${on?'<i class="ti ti-check" style="font-size:11px;color:white;"></i>':''}</div></div>`;}).join('')}${DISC}`;}
+function swapV(){if(S.sv==='h')return swapH();if(S.sv==='c')return swapC();if(S.sv==='d')return swapD();return '';}
+function swapH(){
+  const top=[...DB].map((d,i)=>({...d,i,best:d.ops.reduce((a,b)=>b.sc<a.sc?b:a)})).sort((a,b)=>(b.sc-b.best.sc)-(a.sc-a.best.sc)).slice(0,5);
+  return`<div style="font-weight:500;font-size:16px;margin-bottom:.5rem;">Clean Swap Finder</div>
+<div style="font-size:13px;color:var(--text-secondary);margin-bottom:1.25rem;">Tap any product, then hit <strong>Apply to Calculator</strong> to instantly update your home load score.</div>
+<div style="font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:.75rem;">Highest-impact swaps</div>
+${top.map(d=>{const cat=CATS.find(c=>c.id===d.cat),dl=d.sc-d.best.sc,ap=S.sw[d.id]!==undefined;return`<div class="tc" onclick="S.sv='d';S.sc=d.cat;S.si=${d.i};R()" style="${ap?'border-color:#5DCAA5;':''}">
+<div style="display:flex;align-items:center;gap:5px;margin-bottom:4px;"><i class="ti ${cat?.ic}" style="font-size:12px;color:${cat?.co};"></i><span style="font-size:10px;color:var(--text-muted);">${cat?.l}</span>${ap?`<span class="fl sw" style="margin-left:4px;">✓ applied</span>`:''}</div>
+<div style="display:flex;align-items:center;justify-content:space-between;"><div><div style="font-size:13px;font-weight:500;">${d.l}</div><div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Best swap: ${d.best.br}</div></div>
+<div style="text-align:right;flex-shrink:0;margin-left:10px;"><div style="font-size:12px;font-weight:500;"><span style="color:${sc2(d.sc).co};">${d.sc}</span> → <span style="color:${sc2(d.best.sc).co};">${d.best.sc}</span></div><div style="font-size:11px;color:#085041;font-weight:500;">saves ${dl} pts</div></div></div>
+</div>`;}).join('')}
+<div style="font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);margin:1.25rem 0 .75rem;">Browse by category</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">${CATS.map(c=>{const n=DB.filter(d=>d.cat===c.id).length;return`<div class="cc" onclick="S.sv='c';S.sc='${c.id}';R()"><i class="ti ${c.ic}" style="font-size:22px;color:${c.co};display:block;margin-bottom:8px;"></i><div style="font-size:12px;font-weight:500;line-height:1.3;">${c.l}</div><div style="font-size:10px;color:var(--text-muted);margin-top:3px;">${n} product${n!==1?'s':''}</div></div>`;}).join('')}</div>
+${CTA}`;}
+function swapC(){const items=DB.filter(d=>d.cat===S.sc);return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem;"><button class="bk" onclick="S.sv='h';R()"><i class="ti ti-arrow-left" style="font-size:14px;vertical-align:-2px;"></i></button><span style="font-weight:500;font-size:16px;">${CATS.find(c=>c.id===S.sc)?.l}</span></div>
+${items.map(d=>{const idx=DB.indexOf(d),best=d.ops.reduce((a,b)=>b.sc<a.sc?b:a),ap=S.sw[d.id]!==undefined;return`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:0.5px solid ${ap?'#5DCAA5':'var(--border)'};border-radius:var(--radius);cursor:pointer;margin-bottom:8px;" onclick="S.sv='d';S.si=${idx};R()"><div style="min-width:0;flex:1;"><div style="font-size:13px;">${d.l}</div><div style="font-size:11px;color:var(--text-muted);margin-top:1px;">${d.b}</div></div>
+<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;margin-left:8px;">${ap?`<span class="fl sw">✓</span>`:`<span style="font-size:11px;font-weight:500;color:${sc2(d.sc).co};background:${sc2(d.sc).bg};padding:2px 6px;border-radius:100px;">${d.sc}</span><i class="ti ti-arrow-right" style="font-size:11px;color:var(--text-muted);"></i><span style="font-size:11px;font-weight:500;color:${sc2(best.sc).co};background:${sc2(best.sc).bg};padding:2px 6px;border-radius:100px;">${best.sc}</span>`}<i class="ti ti-chevron-right" style="font-size:14px;color:var(--text-muted);"></i></div></div>`;}).join('')}`;}
+function swapD(){const d=DB[S.si];if(!d)return'';const ap=S.sw[d.id]!==undefined,appSc=S.sw[d.id],matched=S.prods.filter(p=>p.sid===d.id);
+return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem;"><button class="bk" onclick="S.sv='c';S.sc='${d.cat}';R()"><i class="ti ti-arrow-left" style="font-size:14px;vertical-align:-2px;"></i></button><span style="font-weight:500;font-size:16px;">Cleaner alternatives</span></div>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--surface-1);border-radius:var(--radius);margin-bottom:1rem;"><div><div style="font-size:13px;font-weight:500;">${d.l}</div><div style="font-size:11px;color:var(--text-muted);margin-top:1px;">${d.b}</div></div><span style="font-size:12px;font-weight:500;color:${sc2(d.sc).co};background:${sc2(d.sc).bg};padding:3px 9px;border-radius:100px;flex-shrink:0;margin-left:8px;">Score ${d.sc}</span></div>
+${ap?`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#E1F5EE;border-radius:var(--radius);margin-bottom:1rem;border:0.5px solid #5DCAA5;"><div style="font-size:12px;color:#085041;font-weight:500;">✓ Swap applied${matched.length?` — ${matched.length} product${matched.length>1?'s':''} updated`:' — applies to future adds of this type'}</div><button onclick="undoSwap('${d.id}')" style="font-size:11px;color:var(--text-muted);background:transparent;border:none;cursor:pointer;padding:0;">Undo</button></div>`:''}
+${d.ops.map((o,i)=>{const oc=sc2(o.sc),dl=d.sc-o.sc,isApp=ap&&appSc===o.sc;return`<div style="border:0.5px solid ${isApp?'#5DCAA5':'var(--border)'};border-radius:12px;padding:14px;margin-bottom:10px;background:${isApp?'var(--surface-1)':'transparent'};">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;"><div style="min-width:0;flex:1;"><div style="font-weight:500;font-size:14px;">${o.br}</div><div style="font-size:13px;color:var(--text-secondary);margin-top:1px;">${o.pr}</div></div>
+<div style="text-align:right;flex-shrink:0;margin-left:10px;"><span style="font-size:12px;font-weight:500;color:${oc.co};background:${oc.bg};padding:3px 9px;border-radius:100px;">Score ${o.sc}</span><div style="font-size:11px;color:#085041;font-weight:500;margin-top:4px;">saves ${dl} pts</div></div></div>
+<div style="margin-bottom:8px;">${(o.ce||[]).map(c=>cb(c)).join('')}</div>
+<div style="font-size:12px;color:var(--text-secondary);line-height:1.55;margin-bottom:10px;">${o.nt}</div>
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+<a href="${o.url}" target="_blank" rel="noopener" class="link">${o.url.replace('https://','')}<i class="ti ti-external-link" style="font-size:12px;margin-left:3px;vertical-align:-1px;"></i></a>
+${isApp?`<span style="font-size:11px;color:#085041;font-weight:500;">✓ Applied</span>`:`<button class="apb" onclick="applySwap(${S.si},${i})">Apply to Calculator</button>`}</div>
+</div>`;}).join('')}${DISC}`;}
+R();
+</script>
+</body>
+</html>
